@@ -7,7 +7,7 @@ const path = require('node:path');
 const { Client } = require('pg');
 
 const BASE_SEEDS = ['01_roles.sql', '02_usuarios.sql', '03_categorias.sql'];
-const DEMO_SEEDS = ['04_datos_prueba.sql', '05_demo_completo.sql'];
+const DEMO_SEEDS = ['04_datos_prueba.sql', '05_demo_completo.sql', '06_demo_basquet.sql'];
 
 async function main() {
   const withDemo = process.argv.includes('--demo');

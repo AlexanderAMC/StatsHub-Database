@@ -61,15 +61,24 @@ test('las migraciones crean el esquema completo desde cero', { skip }, async () 
   assert.equal(rows[0].name, '1763450000000_linea-base');
 });
 
-test('los seeds cargan y los básicos se pueden re-ejecutar sin duplicar', { skip }, async () => {
-  run('seed.js', ['--demo']);
-  run('seed.js');
-  const { rows } = await client.query(`
+test('los seeds cargan y se pueden re-ejecutar sin duplicar', { skip }, async () => {
+  const counts = async () => (await client.query(`
     SELECT (SELECT COUNT(*) FROM seguridad.roles)::int AS roles,
            (SELECT COUNT(*) FROM deportivo.categorias)::int AS categorias,
            (SELECT COUNT(*) FROM deportivo.jugadores)::int AS jugadores,
-           (SELECT COUNT(*) FROM deportivo.eventos_partido)::int AS eventos`);
-  assert.deepEqual(rows[0], { roles: 7, categorias: 4, jugadores: 3, eventos: 4 });
+           (SELECT COUNT(*) FROM deportivo.eventos_partido)::int AS eventos,
+           (SELECT COUNT(*) FROM deportivo.torneos WHERE deporte = 'BASQUETBOL' AND nombre = 'Liga de Básquetbol Apertura')::int AS torneos_basquet,
+           (SELECT COUNT(*) FROM deportivo.torneos WHERE deporte = 'FUTBOL' AND nombre IN ('Copa Apertura 2027', 'Liga Metropolitana 2027'))::int AS torneos_futbol`)).rows[0];
+  run('seed.js', ['--demo']);
+  const first = await counts();
+  assert.equal(first.roles, 7);
+  assert.equal(first.categorias, 4);
+  assert.ok(first.jugadores > 100 && first.eventos > 100, 'se cargan los planteles y las actas de demostración');
+  assert.equal(first.torneos_basquet, 1, 'incluye la liga de básquetbol de demostración');
+  assert.equal(first.torneos_futbol, 2, 'los torneos de fútbol de demostración quedan como fútbol');
+  run('seed.js');
+  run('seed.js', ['--demo']);
+  assert.deepEqual(await counts(), first, 'volver a ejecutar los seeds no duplica datos');
 });
 
 test('el seed no crea ningún usuario con contraseña utilizable', { skip }, async () => {

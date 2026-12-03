@@ -15,10 +15,11 @@ cp .env.example .env          # completar DB_PASSWORD
 npm install
 npm run migrate:up            # crea el esquema completo desde migrations/
 npm run seed                  # roles, usuarios de prueba (sin acceso) y categorías
-npm run seed -- --demo        # opcional: equipos, torneos y partidos de ejemplo (solo base recién creada)
+npm run seed -- --demo        # opcional: ligas de fútbol y básquetbol de ejemplo (solo base recién creada)
 ```
 
 El administrador se crea desde el backend (`npm run create-admin` en StatsHub-Backend), nunca desde un seed.
+Las cuentas de demostración, con `npm run create-demo-accounts` (también en el backend).
 
 ## Base creada con los scripts antiguos
 
@@ -37,7 +38,8 @@ completar sus secciones `-- Up Migration` y `-- Down Migration`.
 
 ## Producción
 
-Ver `StatsHub-Backend/DEPLOY.md` (RDS PostgreSQL, usuario de aplicación con permisos mínimos y respaldos).
+Ver `StatsHub-Backend/DEPLOY.md`: despliegue actual en Railway y arquitectura objetivo en AWS (RDS PostgreSQL,
+usuario de aplicación con permisos mínimos y respaldos).
 
 ## Flujo de ramas
 

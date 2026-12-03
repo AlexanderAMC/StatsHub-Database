@@ -6,19 +6,18 @@ Repositorio oficial de la capa de datos de StatsHub Deportivo.
 
 # Tecnologías
 
-- PostgreSQL
-- SQL
-- Data Warehouse
-- Star Schema
+- PostgreSQL 17
+- Migraciones con node-pg-migrate (Node.js)
+- Modelo estrella (esquema `analytics`, carga manual desde `warehouse/`)
 
 ---
 
 # Requisitos
 
-- PostgreSQL 17+
-- pgAdmin 4
-- DBeaver (Opcional)
+- PostgreSQL 17
+- Node.js 20.11 o superior
 - Git
+- pgAdmin 4 o DBeaver (opcional)
 
 ---
 
@@ -41,46 +40,43 @@ cd StatsHub-Database
 # Estructura
 
 ```txt
-docs/
-diagrams/
-migrations/
-seeds/
-sql/
-warehouse/
+migrations/   esquema completo, en orden (única fuente de verdad)
+seeds/        datos iniciales
+scripts/      migrate.js y seed.js
+test/         tests de migraciones y seeds
+warehouse/    carga del modelo estrella (analytics)
+docs/         arquitectura, diagramas y diccionario de datos
 ```
 
 ---
 
 # Creación Base de Datos
 
-Ejecutar en orden:
-
-```txt
-001_create_database.sql
-
-002_create_tables.sql
-
-003_constraints.sql
-
-004_indexes.sql
-
-005_views.sql
+```bash
+createdb -U postgres statshub_deportivo
+cp .env.example .env
+npm install
+npm run migrate:up
+npm run seed
 ```
+
+Detalle completo en el [README](README.md).
 
 ---
 
 # Validación
 
-Verificar:
+```bash
+npm test        # con TEST_DATABASE_URL apuntando a una base desechable
+```
+
+Consulta rápida (las tablas viven en esquemas, no en `public`):
 
 ```sql
-SELECT * FROM usuarios;
-
-SELECT * FROM equipos;
-
-SELECT * FROM torneos;
-
-SELECT * FROM partidos;
+SELECT nombre FROM seguridad.roles;
+SELECT COUNT(*) FROM deportivo.torneos;
+SELECT COUNT(*) FROM deportivo.equipos;
+SELECT COUNT(*) FROM deportivo.partidos;
 ```
 
 ---
@@ -157,23 +153,14 @@ Checklist:
 
 ---
 
-# Convención SQL
+# Convención de migraciones
 
-```txt
-001_create_database.sql
-
-002_create_tables.sql
-
-003_constraints.sql
-
-004_indexes.sql
-
-005_views.sql
-
-006_seed_roles.sql
-
-007_seed_users.sql
+```bash
+npm run migrate:create -- nombre-descriptivo
+# crea migrations/<timestamp>_nombre-descriptivo.sql con secciones -- Up Migration y -- Down Migration
 ```
+
+Nunca se edita una migración ya aplicada: cada cambio de esquema es una migración nueva.
 
 ---
 
